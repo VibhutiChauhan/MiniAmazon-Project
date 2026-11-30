@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Cart — MiniAmazon</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--gold:#C8973F;--gold-dim:rgba(200,151,63,.12);--bg:#FAFAF8;--bg2:#F4F2ED;--dark:#1A1610;--text:#2C2418;--muted:#8A7D6A;--border:#E2DDD4;--white:#FFFFFF;--danger:#C94040;--success:#3A8A5C}
+    body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif}a{text-decoration:none;color:inherit}
+    .navbar{position:sticky;top:0;z-index:100;height:72px;background:rgba(250,250,248,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center}
+    .nav-inner{width:100%;max-width:1280px;margin:0 auto;padding:0 32px;display:flex;align-items:center;gap:20px}
+    .nav-brand{display:flex;align-items:center;gap:10px}
+    .nav-brand-badge{width:36px;height:36px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+    .nav-brand-name{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--dark)}
+    .nav-brand-name span{color:var(--gold)}
+    .nav-links{display:flex;align-items:center;gap:4px;margin-left:auto}
+    .nav-link{padding:8px 12px;border-radius:8px;font-size:13.5px;font-weight:500;color:var(--muted);transition:background .15s,color .15s;white-space:nowrap}
+    .nav-link:hover{background:var(--bg2);color:var(--text)}
+    .nav-link.active{color:var(--gold);font-weight:600}
+
+    .page-wrap{max-width:1280px;margin:0 auto;padding:40px 32px}
+    .page-header{margin-bottom:32px}
+    .page-title{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:700;color:var(--dark);margin-bottom:6px}
+    .page-sub{font-size:14px;color:var(--muted)}
+
+    .flash{padding:12px 16px;border-radius:10px;font-size:13px;display:flex;align-items:center;gap:10px;margin-bottom:20px}
+    .flash.success{background:rgba(58,138,92,.08);color:var(--success);border:1px solid rgba(58,138,92,.2)}
+    .flash.danger{background:rgba(201,64,64,.08);color:var(--danger);border:1px solid rgba(201,64,64,.2)}
+
+    .cart-layout{display:grid;grid-template-columns:1fr 360px;gap:28px;align-items:start}
+
+    /* CART ITEMS */
+    .cart-items{display:flex;flex-direction:column;gap:14px}
+    .cart-item{background:var(--white);border:1.5px solid var(--border);border-radius:16px;padding:20px;display:flex;align-items:center;gap:18px;transition:border-color .2s}
+    .cart-item:hover{border-color:rgba(200,151,63,.25)}
+    .item-img{width:88px;height:88px;border-radius:12px;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden;flex-shrink:0}
+    .item-img img{width:100%;height:100%;object-fit:cover}
+    .item-info{flex:1;min-width:0}
+    .item-cat{font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+    .item-name{font-size:15px;font-weight:600;color:var(--dark);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .item-price{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--dark)}
+    .item-original{font-size:12px;color:var(--muted);text-decoration:line-through;margin-left:8px}
+    .item-actions{display:flex;align-items:center;gap:12px;flex-shrink:0}
+    .qty-ctrl{display:flex;align-items:center;border:1.5px solid var(--border);border-radius:8px;overflow:hidden;background:var(--white)}
+    .qty-btn{width:34px;height:34px;background:none;border:none;font-size:16px;cursor:pointer;color:var(--text);transition:background .15s}
+    .qty-btn:hover{background:var(--bg2)}
+    .qty-num{width:40px;height:34px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+    .item-subtotal{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--gold);min-width:80px;text-align:right}
+    .btn-remove{width:34px;height:34px;border-radius:8px;background:rgba(201,64,64,.08);border:1px solid rgba(201,64,64,.2);color:var(--danger);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .15s}
+    .btn-remove:hover{background:rgba(201,64,64,.15)}
+
+    /* EMPTY CART */
+    .empty-cart{background:var(--white);border:1.5px solid var(--border);border-radius:20px;padding:80px 32px;text-align:center}
+    .empty-icon{font-size:72px;margin-bottom:20px}
+    .empty-title{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:var(--dark);margin-bottom:10px}
+    .empty-sub{font-size:15px;color:var(--muted);margin-bottom:28px}
+    .btn-shop{padding:14px 32px;background:var(--gold);color:#FFF8EC;border-radius:10px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;box-shadow:0 4px 16px rgba(200,151,63,.3);transition:background .2s}
+    .btn-shop:hover{background:#B8872F}
+
+    /* SUMMARY */
+    .summary-card{background:var(--white);border:1.5px solid var(--border);border-radius:20px;padding:28px;position:sticky;top:88px}
+    .summary-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--dark);margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+    .summary-row{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:12px}
+    .summary-row .val{color:var(--text);font-weight:500}
+    .summary-row.discount .val{color:var(--success)}
+    .summary-divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+    .summary-total{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:700;color:var(--dark)}
+    .summary-total .total-val{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--gold)}
+    .summary-note{font-size:12px;color:var(--success);margin:12px 0 20px;display:flex;align-items:center;gap:6px}
+    .btn-checkout{width:100%;height:52px;background:var(--gold);color:#FFF8EC;border:none;border-radius:12px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 5px 20px rgba(200,151,63,.35);transition:background .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+    .btn-checkout:hover{background:#B8872F}
+    .btn-continue{width:100%;height:44px;background:none;border:1.5px solid var(--border);border-radius:10px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;margin-top:10px;transition:border-color .15s,color .15s}
+    .btn-continue:hover{border-color:var(--gold);color:var(--gold)}
+
+    footer{background:var(--dark);color:#8A8070;padding:40px 32px;border-top:1px solid rgba(200,151,63,.1);margin-top:48px}
+    .footer-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+    .footer-logo{display:flex;align-items:center;gap:10px}
+    .footer-logo-badge{width:32px;height:32px;background:var(--gold);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:16px}
+    .footer-logo-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:#E8E0D0}
+    .footer-logo-name span{color:var(--gold)}
+
+    @media(max-width:900px){.cart-layout{grid-template-columns:1fr}.summary-card{position:static}}
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-brand"><div class="nav-brand-badge">🛍</div><span class="nav-brand-name">Mini<span>Amazon</span></span></a>
+    <div class="nav-links">
+      <a href="/" class="nav-link">🏠 Home</a>
+      <a href="/deals" class="nav-link">🔥 Deals</a>
+      <a href="/cart" class="nav-link active">🛒 Cart{% if cart_count %} ({{ cart_count }}){% endif %}</a>
+      <a href="/my-orders" class="nav-link">📦 Orders</a>
+      <a href="/logout" class="nav-link">👋 Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <h1 class="page-title">🛒 My Cart</h1>
+    <p class="page-sub">{{ cart_items|length if cart_items else 0 }} item(s) in your cart</p>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for cat,msg in messages %}<div class="flash {{ cat }}">{% if cat=='success' %}✅{% else %}⚠️{% endif %} {{ msg }}</div>{% endfor %}{% endif %}
+  {% endwith %}
+
+  {% if cart_items %}
+  <div class="cart-layout">
+    <div class="cart-items">
+      {% for item in cart_items %}
+      <div class="cart-item" id="item-{{ item.id }}">
+        <div class="item-img">
+          {% if item.image_url %}<img src="{{ '/static/uploads/' + item.image_url if item.image_url and not item.image_url.startswith('http') else (item.image_url or '') }}"" alt="{{ item.name }}" onerror="this.style.display='none'"/>{% else %}🛍{% endif %}
+        </div>
+        <div class="item-info">
+          <div class="item-cat">{{ item.category_name or 'General' }}</div>
+          <div class="item-name">{{ item.name }}</div>
+          <div>
+            <span class="item-price">₹{{ "%.0f"|format(item.price|float * (1 - (item.discount |float)/100)) if item.discount else "%.0f"|format(item.price|float) }}</span>
+            {% if item.discount %}<span class="item-original">₹{{ "%.0f"|format(item.price|float) }}</span>{% endif %}
+          </div>
+        </div>
+        <div class="item-actions">
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="updateQty({{ item.id }}, -1)">−</button>
+            <span class="qty-num" id="qty-{{ item.id }}">{{ item.quantity }}</span>
+            <button class="qty-btn" onclick="updateQty({{ item.id }}, 1)">+</button>
+          </div>
+          <div class="item-subtotal" id="sub-{{ item.id }}">₹{{ "%.0f"|format((item.price|float * (1 - (item.discount |float)/100) if item.discount else item.price) * item.quantity) }}</div>
+          <button class="btn-remove" onclick="removeItem({{ item.id }})" title="Remove">🗑</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-title">Order Summary</div>
+      <div class="summary-row"><span>Subtotal</span><span class="val">₹{{ "%.0f"|format(subtotal|float) }}</span></div>
+      {% if total_discount > 0 %}
+      <div class="summary-row discount"><span>Discount</span><span class="val">−₹{{ "%.0f"|format(total_discount|float) }}</span></div>
+      {% endif %}
+      <div class="summary-row"><span>Delivery</span><span class="val">{% if subtotal >= 499 %}FREE{% else %}₹49{% endif %}</span></div>
+      <hr class="summary-divider"/>
+      <div class="summary-total"><span>Total</span><span class="total-val">₹{{ "%.0f"|format(final_total|float) }}</span></div>
+      {% if subtotal >= 499 %}<div class="summary-note">🎉 You saved on delivery!</div>{% else %}<div class="summary-note" style="color:var(--muted)">Add ₹{{ "%.0f"|format(499 - subtotal) }} more for free delivery</div>{% endif %}
+      <a href="/checkout"><button class="btn-checkout">Proceed to Checkout →</button></a>
+      <button class="btn-continue" onclick="window.location.href='/deals'">← Continue Shopping</button>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="empty-cart">
+    <div class="empty-icon">🛒</div>
+    <div class="empty-title">Your cart is empty</div>
+    <div class="empty-sub">Looks like you haven't added anything yet.</div>
+    <a href="/deals" class="btn-shop">Start Shopping →</a>
+  </div>
+  {% endif %}
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo"><div class="footer-logo-badge">🛍</div><span class="footer-logo-name">Mini<span>Amazon</span></span></div>
+    <span style="font-size:12.5px;color:#3A3A3A">© 2024 MiniAmazon</span>
+  </div>
+</footer>
+
+<script>
+function updateQty(cartId, delta) {
+  fetch('/cart/update', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({cart_id:cartId, delta:delta})})
+  .then(r=>r.json()).then(d=>{ if(d.success) location.reload(); else if(d.remove) removeItem(cartId); });
+}
+function removeItem(cartId) {
+  fetch('/cart/remove', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({cart_id:cartId})})
+  .then(r=>r.json()).then(d=>{ if(d.success) location.reload(); });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+{% extends "admin/base.html" %}
+{% block title %}Customers{% endblock %}
+{% block nav_users %}active{% endblock %}
+{% block topbar_title %}Customers{% endblock %}
+{% block topbar_sub %}All Registered Users{% endblock %}
+
+{% block content %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for cat, msg in messages %}
+      <div style="padding:12px 18px;border-radius:10px;margin-bottom:16px;font-weight:600;
+        background:{{ 'rgba(76,175,130,.15)' if cat=='success' else 'rgba(224,85,85,.15)' }};
+        color:{{ 'var(--success)' if cat=='success' else 'var(--danger)' }};
+        border:1px solid {{ 'var(--success)' if cat=='success' else 'var(--danger)' }}">
+        {{ '✅' if cat=='success' else '❌' }} {{ msg }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<div class="page-hdr">
+  <div class="page-hdr-left">
+    <div class="page-title">👥 All Customers</div>
+    <div class="page-sub">{{ users|length if users else 0 }} registered users</div>
+  </div>
+  <div class="page-search" style="width:280px">
+    <span style="color:var(--muted)">🔍</span>
+    <input type="text" id="usrSearch" placeholder="Search by name or email..." oninput="searchUsers()" style="width:100%"/>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Customer</th>
+          <th>Email</th>
+          <th>Joined</th>
+          <th>Orders</th>
+          <th>Total Spent</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="usrBody">
+        {% if users %}
+          {% for u in users %}
+          <tr data-srch="{{ u.username|lower }} {{ u.email|lower }}" id="row-{{ u.id }}">
+            <td style="color:var(--muted);font-size:12px">#{{ u.id }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:36px;height:36px;border-radius:8px;background:var(--gold-dim);border:1px solid var(--gold-border);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--gold);flex-shrink:0">
+                  {{ u.username[0].upper() if u.username else '?' }}
+                </div>
+                <span style="font-weight:600;color:var(--text)">{{ u.username }}</span>
+              </div>
+            </td>
+            <td style="color:var(--text2)">{{ u.email }}</td>
+            <td style="font-size:12.5px;color:var(--muted)">{{ u.created_at.strftime('%d %b %Y') if u.created_at else '—' }}</td>
+            <td>
+              <span style="font-weight:700;color:var(--text);background:var(--bg3);padding:3px 10px;border-radius:50px;font-size:13px">{{ u.order_count or 0 }}</span>
+            </td>
+            <td style="font-weight:700;color:var(--gold)">₹{{ "%.0f"|format(u.total_spent|float) }}</td>
+            <td>
+              <button
+                onclick="confirmDelete({{ u.id }}, '{{ u.username }}')"
+                style="background:rgba(224,85,85,.15);color:var(--danger);border:1px solid var(--danger);padding:5px 14px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;transition:.2s"
+                onmouseover="this.style.background='var(--danger)';this.style.color='#fff'"
+                onmouseout="this.style.background='rgba(224,85,85,.15)';this.style.color='var(--danger)'">
+                🗑 Delete
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="7"><div class="empty"><div class="empty-ico">👥</div><div class="empty-title">No Customers Yet</div><div class="empty-sub">Registered users will appear here</div></div></td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div id="deleteModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:9999;align-items:center;justify-content:center">
+  <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:36px 32px;width:400px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.6)">
+    <div style="font-size:52px;margin-bottom:10px">⚠️</div>
+    <div style="font-size:19px;font-weight:700;color:var(--text);margin-bottom:8px">Delete Customer?</div>
+    <div style="font-size:13.5px;color:var(--muted);margin-bottom:6px">
+      <strong id="deleteUserName" style="color:var(--danger);font-size:15px"></strong>
+    </div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.6">
+      આ customer ના બધા <strong style="color:var(--text2)">orders, cart items</strong> પણ delete થઈ જશે.<br>
+      <span style="color:var(--danger);font-weight:600">This action cannot be undone.</span>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center">
+      <button onclick="closeModal()"
+        style="padding:11px 28px;border-radius:9px;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);font-weight:600;cursor:pointer;font-size:14px">
+        Cancel
+      </button>
+      <form id="deleteForm" method="POST" style="margin:0">
+        <button type="submit"
+          style="padding:11px 28px;border-radius:9px;border:none;background:var(--danger);color:#fff;font-weight:700;cursor:pointer;font-size:14px;letter-spacing:.3px">
+          🗑 Yes, Delete
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function searchUsers() {
+  const q = document.getElementById('usrSearch').value.toLowerCase();
+  document.querySelectorAll('#usrBody tr[data-srch]').forEach(r => {
+    r.style.display = (!q || r.dataset.srch.includes(q)) ? '' : 'none';
+  });
+}
+
+function confirmDelete(userId, username) {
+  document.getElementById('deleteUserName').textContent = username;
+  document.getElementById('deleteForm').action = '/admin/users/delete/' + userId;
+  const modal = document.getElementById('deleteModal');
+  modal.style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('deleteModal').style.display = 'none';
+}
+
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+{% endblock %}

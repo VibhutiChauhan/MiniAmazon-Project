@@ -1,0 +1,98 @@
+{% extends "admin/base.html" %}
+{% block title %}Products{% endblock %}
+{% block nav_products %}active{% endblock %}
+{% block topbar_title %}Products{% endblock %}
+{% block topbar_sub %}Manage Products{% endblock %}
+
+{% block content %}
+<div class="page-hdr">
+  <div class="page-hdr-left">
+    <div class="page-title">All Products</div>
+    <div class="page-sub">{{ products|length if products else 0 }} products in store</div>
+  </div>
+  <a href="/admin/products/add"><button class="btn btn-gold">➕ Add New Product</button></a>
+</div>
+
+<!-- FILTER BAR -->
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+  <div class="page-search" style="flex:1;max-width:340px">
+    <span style="color:var(--muted)">🔍</span>
+    <input type="text" id="searchInput" placeholder="Search products..." oninput="filterTable()" style="width:100%"/>
+  </div>
+  <select id="catFilter" onchange="filterTable()" style="height:40px;padding:0 14px;background:var(--bg2);border:1.5px solid var(--border2);border-radius:8px;font-family:'Outfit',sans-serif;font-size:13.5px;color:var(--text);outline:none;cursor:pointer">
+    <option value="">All Categories</option>
+    {% for cat in categories %}
+    <option value="{{ cat.name|lower }}">{{ cat.name }}</option>
+    {% endfor %}
+  </select>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Product</th><th>Category</th><th>Price</th><th>Discount</th><th>Final</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="ptable">
+        {% if products %}
+          {% for p in products %}
+          <tr data-name="{{ p.name|lower }}" data-cat="{{ (p.category_name or '')|lower }}">
+            <td style="color:var(--muted);font-size:12px">#{{ p.id }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:12px">
+                <div style="width:44px;height:44px;border-radius:8px;background:var(--bg4);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;font-size:20px">
+                  {% if p.image_url %}<img src="/static/uploads/{{ p.image_url }}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='🛍'"/>{% else %}🛍{% endif %}
+                </div>
+                <div>
+                  <div style="font-weight:600;color:var(--text)">{{ p.name }}</div>
+                  {% if p.description %}<div style="font-size:12px;color:var(--muted);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.description }}</div>{% endif %}
+                </div>
+              </div>
+            </td>
+            <td>
+              {% if p.category_name %}<span style="font-size:12px;background:var(--gold-dim);color:var(--gold);padding:3px 10px;border-radius:50px;font-weight:600">{{ p.category_name }}</span>{% else %}<span style="color:var(--muted)">—</span>{% endif %}
+            </td>
+            <td style="font-weight:500;text-decoration:{{ 'line-through' if p.discount and p.discount > 0 else 'none' }};color:{{ 'var(--muted)' if p.discount and p.discount > 0 else 'var(--text2)' }}">₹{{ "%.0f"|format(p.price|float) }}</td>
+            <td>
+              {% if p.discount and p.discount|float > 0 %}
+                <span style="color:var(--success);font-weight:700;background:rgba(76,175,130,.1);padding:2px 8px;border-radius:50px;font-size:12px">{{ p.discount }}% OFF</span>
+              {% else %}<span style="color:var(--muted)">—</span>{% endif %}
+            </td>
+            <td style="font-weight:700;color:var(--gold)">
+              {% if p.discount and p.discount|float > 0 %}
+                ₹{{ "%.0f"|format(p.price|float * (1 - p.discount|float/100)) }}
+              {% else %}₹{{ "%.0f"|format(p.price|float) }}{% endif %}
+            </td>
+            <td>
+              <div style="display:flex;gap:7px">
+                <a href="/admin/products/edit/{{ p.id }}"><button class="btn btn-outline btn-sm">✏️ Edit</button></a>
+                <form method="POST" action="/admin/products/delete/{{ p.id }}" onsubmit="return confirm('Delete {{ p.name }}?')">
+                  <button type="submit" class="btn btn-danger-soft btn-sm">🗑</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="7"><div class="empty"><div class="empty-ico">🛍</div><div class="empty-title">No Products Yet</div><div class="empty-sub">Add your first product to start selling</div><a href="/admin/products/add"><button class="btn btn-gold">➕ Add First Product</button></a></div></td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterTable(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const cat=document.getElementById('catFilter').value.toLowerCase();
+  document.querySelectorAll('#ptable tr[data-name]').forEach(r=>{
+    const show=(!q||r.dataset.name.includes(q))&&(!cat||r.dataset.cat.includes(cat));
+    r.style.display=show?'':'none';
+  });
+}
+</script>
+{% endblock %}

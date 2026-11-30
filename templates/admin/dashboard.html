@@ -1,0 +1,94 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+{% block topbar_sub %}Overview{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card" style="--c:#C8973F;--ic:rgba(200,151,63,.1)">
+    <div class="stat-top"><div class="stat-label">Total Revenue</div><div class="stat-icon">💰</div></div>
+    <div class="stat-num">₹{{ "%.0f"|format((stats.revenue if stats else 0)|float) }}</div>
+    <div class="stat-sub"><span class="stat-up">↑</span><span class="stat-muted"> All time earnings</span></div>
+  </div>
+  <div class="stat-card" style="--c:#4A90D9;--ic:rgba(74,144,217,.1)">
+    <div class="stat-top"><div class="stat-label">Total Orders</div><div class="stat-icon">📦</div></div>
+    <div class="stat-num">{{ stats.orders if stats else 0 }}</div>
+    <div class="stat-sub"><span class="stat-up">{{ pending_orders or 0 }}</span><span class="stat-muted"> pending</span></div>
+  </div>
+  <div class="stat-card" style="--c:#4CAF82;--ic:rgba(76,175,130,.1)">
+    <div class="stat-top"><div class="stat-label">Products</div><div class="stat-icon">🛍</div></div>
+    <div class="stat-num">{{ stats.products if stats else 0 }}</div>
+    <div class="stat-sub"><a href="/admin/products/add" style="color:var(--gold);font-weight:600">+ Add new</a></div>
+  </div>
+  <div class="stat-card" style="--c:#E8A030;--ic:rgba(232,160,48,.1)">
+    <div class="stat-top"><div class="stat-label">Customers</div><div class="stat-icon">👥</div></div>
+    <div class="stat-num">{{ stats.users if stats else 0 }}</div>
+    <div class="stat-sub"><span class="stat-muted">Registered users</span></div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:18px">
+  <!-- Recent Orders -->
+  <div class="card">
+    <div class="card-header">
+      <div><div class="card-title">Recent Orders</div><div class="card-sub">Latest customer orders</div></div>
+      <a href="/admin/orders" class="card-link">View All →</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Order</th><th>Customer</th><th>Amount</th><th>Status</th><th>Update</th></tr></thead>
+        <tbody>
+          {% if orders %}
+            {% for o in orders %}
+            <tr>
+              <td style="font-weight:700;color:var(--gold)">#{{ o.id }}</td>
+              <td>{{ o.username or 'Guest' }}</td>
+              <td style="font-weight:600">₹{{ "%.0f"|format(o.total_amount|float) }}</td>
+              <td><span class="badge badge-{{ o.status|lower }}">{{ o.status }}</span></td>
+              <td>
+                <form method="POST" action="/admin/orders/update/{{ o.id }}" style="display:flex;gap:6px">
+                  <select name="status" style="height:30px;padding:0 8px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;font-size:12px;color:var(--text);outline:none">
+                    {% for s in ['Pending','Processing','Shipped','Delivered','Cancelled'] %}
+                    <option {% if o.status==s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-gold btn-xs">✓</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="5"><div class="empty"><div class="empty-ico">📦</div><div class="empty-sub">No orders yet</div></div></td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Recent Products -->
+  <div class="card">
+    <div class="card-header">
+      <div><div class="card-title">Products</div><div class="card-sub">Recently added</div></div>
+      <a href="/admin/products" class="card-link">Manage →</a>
+    </div>
+    {% if products %}
+      {% for p in products %}
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border)">
+        <div style="width:42px;height:42px;border-radius:8px;background:var(--bg4);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;font-size:18px">
+          {% if p.image_url %}<img src="/static/uploads/{{ p.image_url }}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='🛍'"/>{% else %}🛍{% endif %}
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13.5px;font-weight:500;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.name }}</div>
+          <div style="font-size:11.5px;color:var(--muted)">{{ p.category_name or '—' }}</div>
+        </div>
+        <div style="font-size:14px;font-weight:700;color:var(--gold);flex-shrink:0">₹{{ "%.0f"|format(p.price|float) }}</div>
+        <a href="/admin/products/edit/{{ p.id }}"><button class="btn btn-outline btn-xs">✏️</button></a>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty"><div class="empty-ico">🛍</div><div class="empty-sub">No products yet</div><a href="/admin/products/add"><button class="btn btn-gold btn-sm">+ Add Product</button></a></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

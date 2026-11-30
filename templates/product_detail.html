@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ product.name }} — MiniAmazon</title>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --gold: #C8973F;
+      --gold-lt: #E8B96A;
+      --gold-dim: rgba(200, 151, 63, .12);
+      --bg: #FAFAF8;
+      --bg2: #F4F2ED;
+      --dark: #1A1610;
+      --text: #2C2418;
+      --muted: #8A7D6A;
+      --border: #E2DDD4;
+      --white: #FFFFFF;
+      --danger: #C94040;
+      --success: #3A8A5C;
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit
+    }
+
+    /* NAVBAR */
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 72px;
+      background: rgba(250, 250, 248, .96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-inner {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-brand-badge {
+      width: 36px;
+      height: 36px;
+      background: var(--gold);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .nav-brand-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .nav-brand-name span {
+      color: var(--gold)
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+    }
+
+    .nav-link {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: background .15s, color .15s;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      background: var(--bg2);
+      color: var(--text);
+    }
+
+    .nav-btn {
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: var(--gold);
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* BREADCRUMB */
+
+    .breadcrumb {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .breadcrumb a {
+      color: var(--muted)
+    }
+
+    .breadcrumb a:hover {
+      color: var(--gold)
+    }
+
+    .breadcrumb span {
+      color: var(--text);
+      font-weight: 500
+    }
+
+    /* MAIN */
+
+    .main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px 64px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: start;
+    }
+
+    /* IMAGE SECTION */
+
+    .main-img {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .main-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .main-img .emoji-big {
+      font-size: 120px
+    }
+
+    .discount-ribbon {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: var(--danger);
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 50px;
+    }
+
+    /* INFO SECTION */
+
+    .info-section {
+      position: sticky;
+      top: 88px;
+    }
+
+    .p-category {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .p-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--dark);
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    .p-rating-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .stars {
+      color: #F5A623;
+      font-size: 16px
+    }
+
+    .rating-count {
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    .in-stock {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--success);
+      background: rgba(58, 138, 92, .1);
+      padding: 3px 10px;
+      border-radius: 50px;
+    }
+
+    .price-box {
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+    }
+
+    .price-main {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 44px;
+      font-weight: 700;
+      color: var(--dark);
+      line-height: 1;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .price-original {
+      font-size: 16px;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .price-save {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--success);
+      background: rgba(58, 138, 92, .1);
+      padding: 3px 10px;
+      border-radius: 50px;
+    }
+
+    /* QUANTITY */
+
+    .qty-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .qty-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    .qty-ctrl {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--white);
+    }
+
+    .qty-btn {
+      width: 40px;
+      height: 40px;
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .qty-btn:hover {
+      background: var(--bg2)
+    }
+
+    .qty-val {
+      width: 48px;
+      height: 40px;
+      text-align: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      outline: none;
+      background: var(--white);
+    }
+
+    /* BUTTONS */
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn-cart-big,
+    .btn-buy-now {
+      height: 52px;
+      border-radius: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all .2s;
+    }
+
+    .btn-cart-big {
+      background: var(--dark);
+      border: 2px solid var(--dark);
+      color: #E8DFD0;
+    }
+
+    .btn-cart-big:hover {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #FFF8EC;
+    }
+
+    .btn-buy-now {
+      background: var(--gold);
+      border: 2px solid var(--gold);
+      color: #FFF8EC;
+    }
+
+    .btn-buy-now:hover {
+      background: #B8872F;
+      border-color: #B8872F;
+    }
+
+    .btn-cart-big:disabled,
+    .btn-buy-now:disabled {
+      opacity: .65;
+      cursor: not-allowed;
+    }
+
+    /* FEATURES */
+
+    .features-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .feature-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--gold-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .desc-box {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+
+    .desc-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .desc-text {
+      font-size: 14.5px;
+      color: var(--text);
+      line-height: 1.85;
+    }
+
+    /* RELATED PRODUCTS */
+
+    .related-section {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px 64px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .section-title span {
+      color: var(--gold)
+    }
+
+    .section-link {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--gold)
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .r-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s, border-color .2s;
+    }
+
+    .r-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 28px rgba(26, 22, 16, .09);
+      border-color: rgba(200, 151, 63, .3);
+    }
+
+    .r-img {
+      height: 160px;
+      background: var(--bg2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .r-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .r-body {
+      padding: 14px
+    }
+
+    .r-cat {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .r-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 8px;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .r-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    /* FLASH */
+
+    .flash-wrap {
+      max-width: 1280px;
+      margin: 16px auto 0;
+      padding: 0 32px;
+    }
+
+    .flash {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .flash.success {
+      background: rgba(58, 138, 92, .08);
+      color: var(--success);
+      border: 1px solid rgba(58, 138, 92, .2);
+    }
+
+    .flash.danger {
+      background: rgba(201, 64, 64, .08);
+      color: var(--danger);
+      border: 1px solid rgba(201, 64, 64, .2);
+    }
+
+    /* FOOTER */
+
+    footer {
+      background: var(--dark);
+      color: #8A8070;
+      padding: 40px 32px;
+      border-top: 1px solid rgba(200, 151, 63, .1);
+      margin-top: 24px;
+    }
+
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .footer-logo-badge {
+      width: 32px;
+      height: 32px;
+      background: var(--gold);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .footer-logo-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #E8E0D0;
+    }
+
+    .footer-logo-name span {
+      color: var(--gold)
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap
+    }
+
+    .footer-links a {
+      font-size: 13.5px;
+      color: #6A6058;
+      transition: color .15s;
+    }
+
+    .footer-links a:hover {
+      color: var(--gold)
+    }
+
+    /* RESPONSIVE */
+
+    @media(max-width:900px) {
+      .main {
+        grid-template-columns: 1fr;
+        gap: 32px
+      }
+
+      .info-section {
+        position: static
+      }
+
+      .related-grid {
+        grid-template-columns: repeat(2, 1fr)
+      }
+    }
+
+    @media(max-width:600px) {
+      .nav-inner {
+        padding: 0 14px
+      }
+
+      .nav-links {
+        gap: 0;
+        overflow-x: auto
+      }
+
+      .nav-link {
+        padding: 8px;
+        font-size: 12px
+      }
+
+      .main,
+      .related-section {
+        padding-left: 16px;
+        padding-right: 16px
+      }
+
+      .breadcrumb {
+        padding-left: 16px;
+        padding-right: 16px
+      }
+
+      .p-title {
+        font-size: 32px
+      }
+
+      .btn-row {
+        grid-template-columns: 1fr
+      }
+
+      .related-grid {
+        gap: 12px
+      }
+
+      .r-img {
+        height: 130px
+      }
+
+      .flash-wrap {
+        padding: 0 16px
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+
+      <a href="/" class="nav-brand">
+        <div class="nav-brand-badge">🛍</div>
+        <span class="nav-brand-name">Mini<span>Amazon</span></span>
+      </a>
+
+      <div class="nav-links">
+        <a href="/" class="nav-link">🏠 Home</a>
+        <a href="/deals" class="nav-link">🔥 Deals</a>
+        <a href="/about" class="nav-link">ℹ️ About</a>
+        <a href="/contact" class="nav-link">📩 Contact</a>
+
+        {% if session.user_id %}
+        <a href="/cart" class="nav-link">🛒 Cart</a>
+        <a href="/my-orders" class="nav-link">📦 Orders</a>
+        <a href="/logout" class="nav-link">👋 Logout</a>
+        {% else %}
+        <a href="/login" class="nav-link">Sign In</a>
+        <a href="/register" class="nav-btn">Get Started</a>
+        {% endif %}
+      </div>
+
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-wrap">
+    {% for cat, msg in messages %}
+    <div class="flash {{ cat }}">
+      {% if cat=='success' %}✅{% else %}⚠️{% endif %}
+      {{ msg }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <div class="breadcrumb">
+    <a href="/">Home</a> ›
+    <a href="/deals">Products</a> ›
+    <span>{{ product.name }}</span>
+  </div>
+
+  <div class="main">
+
+    <!-- IMAGE -->
+
+    <div class="img-section">
+      <div class="main-img">
+
+        {% if product.image_url %}
+        <img
+          src="{{ '/static/uploads/' + product.image_url if product.image_url and not product.image_url.startswith('http') else (product.image_url or '') }}"
+          alt="{{ product.name }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+        <span class="emoji-big" style="display:none">🛍</span>
+        {% else %}
+        <span class="emoji-big">🛍</span>
+        {% endif %}
+
+        {% if product.discount and product.discount > 0 %}
+        <span class="discount-ribbon">-{{ product.discount }}% OFF</span>
+        {% endif %}
+
+      </div>
+    </div>
+
+    <!-- INFO -->
+
+    <div class="info-section">
+
+      <div class="p-category">{{ product.category_name or 'General' }}</div>
+
+      <h1 class="p-title">{{ product.name }}</h1>
+
+      <div class="p-rating-row">
+        <span class="stars">★★★★★</span>
+        <span class="rating-count">
+          ({{ (product.id * 37 + 45) % 180 + 20 }} reviews)
+        </span>
+        <span class="in-stock">✓ In Stock</span>
+      </div>
+
+      <div class="price-box">
+
+        {% if product.discount and product.discount > 0 %}
+
+        {% set final = product.price|float * (1 - product.discount|float / 100) %}
+
+        <div class="price-main">
+          ₹{{ "%.0f"|format(final) }}
+        </div>
+
+        <div class="price-row">
+          <span class="price-original">
+            ₹{{ "%.0f"|format(product.price|float) }}
+          </span>
+
+          <span class="price-save">
+            You save ₹{{ "%.0f"|format(product.price|float - final) }}
+            ({{ product.discount }}% off)
+          </span>
+        </div>
+
+        {% else %}
+
+        <div class="price-main">
+          ₹{{ "%.0f"|format(product.price|float) }}
+        </div>
+
+        {% endif %}
+
+      </div>
+
+      <!-- QUANTITY -->
+
+      <div class="qty-row">
+        <span class="qty-label">Quantity</span>
+
+        <div class="qty-ctrl">
+          <button type="button" class="qty-btn" onclick="changeQty(-1)">−</button>
+
+          <input class="qty-val" type="number" id="qty" value="1" min="1" max="99" />
+
+          <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+
+      <!-- BUTTONS -->
+
+      <div class="btn-row">
+
+    <button type="button" class="btn-cart-big" onclick="addToCart()">
+        🛒 Add to Cart
+    </button>
+
+    <button type="button" class="btn-buy-now" onclick="buyNow()">
+        ⚡ Buy Now
+    </button>
+
+</div>
+
+      <!-- FEATURES -->
+
+      <div class="features-list">
+        <div class="feature-item">
+          <span class="feature-icon">🚚</span>
+          Free delivery on orders above ₹499
+        </div>
+
+        <div class="feature-item">
+          <span class="feature-icon">↩️</span>
+          30-day hassle-free returns
+        </div>
+
+        <div class="feature-item">
+          <span class="feature-icon">🔒</span>
+          100% secure payment
+        </div>
+
+        <div class="feature-item">
+          <span class="feature-icon">✅</span>
+          Authentic & quality guaranteed
+        </div>
+      </div>
+
+      {% if product.description %}
+      <div class="desc-box">
+        <div class="desc-title">Product Description</div>
+        <div class="desc-text">{{ product.description }}</div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+  <!-- RELATED PRODUCTS -->
+
+  {% if related %}
+
+  <div class="related-section">
+
+    <div class="section-header">
+      <h2 class="section-title">Related <span>Products</span></h2>
+      <a href="/deals" class="section-link">View All →</a>
+    </div>
+
+    <div class="related-grid">
+
+      {% for r in related %}
+
+      <a href="/product/{{ r.id }}" class="r-card">
+
+        <div class="r-img">
+
+          {% if r.image_url %}
+
+          <img
+            src="{{ '/static/uploads/' + r.image_url if r.image_url and not r.image_url.startswith('http') else (r.image_url or '') }}"
+            alt="{{ r.name }}" onerror="this.style.display='none'" />
+
+          {% else %}
+          🛍
+          {% endif %}
+
+        </div>
+
+        <div class="r-body">
+
+          <div class="r-cat">
+            {{ r.category_name or 'General' }}
+          </div>
+
+          <div class="r-name">{{ r.name }}</div>
+
+          <div class="r-price">
+            ₹{{ "%.0f"|format(r.price|float * (1 - r.discount|float/100)) if r.discount else
+            "%.0f"|format(r.price|float) }}
+          </div>
+
+        </div>
+
+      </a>
+
+      {% endfor %}
+
+    </div>
+  </div>
+
+  {% endif %}
+
+  <!-- FOOTER -->
+
+  <footer>
+    <div class="footer-inner">
+
+      <div class="footer-logo">
+        <div class="footer-logo-badge">🛍</div>
+        <span class="footer-logo-name">Mini<span>Amazon</span></span>
+      </div>
+
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/deals">Deals</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+      </div>
+
+      <span style="font-size:12.5px;color:#3A3A3A">
+        © 2024 MiniAmazon
+      </span>
+
+    </div>
+  </footer>
+
+  <script>
+    // Product ID from Flask/Jinja
+    const productId = Number(document.body.dataset.productId);
+
+    // Quantity control
+    function changeQty(change) {
+      const input = document.getElementById('qty');
+
+      let quantity = parseInt(input.value, 10) || 1;
+
+      quantity = Math.max(1, Math.min(99, quantity + change));
+
+      input.value = quantity;
+    }
+
+    // Validate quantity
+    function getQuantity() {
+      const input = document.getElementById('qty');
+
+      let quantity = parseInt(input.value, 10);
+
+      if (isNaN(quantity) || quantity < 1) {
+        quantity = 1;
+      }
+
+      if (quantity > 99) {
+        quantity = 99;
+      }
+
+      input.value = quantity;
+
+      return quantity;
+    }
+
+    // Add product to cart
+    async function addToCart(id = productId) {
+      const button = document.querySelector('.btn-cart-big');
+      const quantity = getQuantity();
+
+      button.disabled = true;
+      button.textContent = 'Adding...';
+
+      try {
+        const response = await fetch('/cart/add', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            product_id: id,
+            quantity: quantity
+          })
+        });
+
+        // Check login redirect
+        if (response.redirected) {
+          window.location.href = '/login';
+          return;
+        }
+
+        const data = await response.json();
+
+        if (data.success) {
+          button.textContent = '✅ Added!';
+          button.style.background = 'var(--success)';
+          button.style.borderColor = 'var(--success)';
+
+          setTimeout(() => {
+            button.textContent = '🛒 Add to Cart';
+            button.style.background = '';
+            button.style.borderColor = '';
+            button.disabled = false;
+          }, 2000);
+
+        } else {
+          alert(data.message || 'Unable to add product to cart');
+
+          button.textContent = '🛒 Add to Cart';
+          button.disabled = false;
+        }
+
+      } catch (error) {
+        console.error('Add to cart error:', error);
+
+        alert('Something went wrong. Please try again.');
+
+        button.textContent = '🛒 Add to Cart';
+        button.disabled = false;
+      }
+    }
+
+    // Buy Now
+    async function buyNow(id = productId) {
+      const button = document.querySelector('.btn-buy-now');
+      const quantity = getQuantity();
+
+      button.disabled = true;
+      button.textContent = 'Please wait...';
+
+      try {
+        const response = await fetch('/cart/add', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            product_id: id,
+            quantity: quantity
+          })
+        });
+
+        // Check login redirect
+        if (response.redirected) {
+          window.location.href = '/login';
+          return;
+        }
+
+        const data = await response.json();
+
+        if (data.success) {
+          // Redirect to checkout
+          window.location.href = '/checkout';
+
+        } else {
+          alert(data.message || 'Unable to process your order');
+
+          button.textContent = '⚡ Buy Now';
+          button.disabled = false;
+        }
+
+      } catch (error) {
+        console.error('Buy now error:', error);
+
+        alert('Something went wrong. Please try again.');
+
+        button.textContent = '⚡ Buy Now';
+        button.disabled = false;
+      }
+    }
+  </script>
+
+
+</body>
+
+</html>
